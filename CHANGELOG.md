@@ -1,5 +1,22 @@
 # Changelog — YogoMFG
 
+## 0.7.7 beta
+
+- Mod embarqué : **0.4.3** (release de sdli1995 du 2026-12-03) à la place de la 0.4.2. Remplacement direct :
+  `version.dll`, les cinq proxys de `alternatives\`, `dlssg_sm86.ini` et les DLL de `dlssg_sm86\` (backend, noyaux FG,
+  super-résolution, XeSS-FG). Le SHA-256 du zip correspond à l'empreinte publiée par la release
+  (`ABC7EA3813D95558D6D46F5618145D35E413D897F61409E507E5EA951C009560`).
+- Nouveautés du mod 0.4.3 : `[DLSSG] Mode=Quality|Performance` (Performance = INT8 2:4 sparse, moins de VRAM) ;
+  `[SuperResolution] Mode=Auto-PERF|Auto-INT8` (~10 % de FPS en plus selon l'auteur) ; `[RayReconstruction]
+  Mode=Performance|Mixed` (exige pilote R580+). YogoMFG écrit `Mode=Off` pour SuperResolution et RayReconstruction :
+  pas de changement de comportement visible par l'utilisateur. Les noyaux FG passent de ~295 Mo à ~31 Mo.
+- `core/inimaker.py` : section `[RayReconstruction]\nMode=Off` ajoutée dans l'INI généré (clé ajoutée à ALLOWED).
+- Les jeux déjà optimisés avec 0.4.2 reçoivent le badge « OPTI DISPO » au prochain démarrage et se mettent à jour
+  en un clic (comportement inchangé depuis 0.7.6).
+- **Proxy forcé pour Cyberpunk 2077** (`core/installer.py`) : `KNOWN_PROXY = {"cyberpunk2077.exe": "dbghelp.dll"}`.
+  Mesuré sur 10 sessions avec Cyberpunk 2.31 : le mod ne se chargeait pas avec `version.dll` (aucun log) ;
+  `dbghelp.dll` fonctionnait à chaque fois. `pick_proxy` consulte `KNOWN_PROXY` avant l'analyse des imports PE.
+
 ## 0.7.6 beta
 
 - Mod embarqué : **0.4.2** (release de sdli1995 publiée par Coldwood1026 le 2026-11-14) à la place de la 0.4.1. Remplacement

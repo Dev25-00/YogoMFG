@@ -7,7 +7,7 @@ empreintes des six proxys de la version précédente dans OLD (l'auto-test refus
 import hashlib
 import os
 
-PAYLOAD = "0.4.2"          # version du mod embarqué dans ce YogoMFG (dossier mod/)
+PAYLOAD = "0.4.3"          # version du mod embarqué dans ce YogoMFG (dossier mod/)
 PROXIES = ("version.dll", "winmm.dll", "dbghelp.dll", "dinput8.dll", "dxgi.dll", "d3d12.dll")
 
 # sha256 d'une DLL proxy -> version du mod (0.4.0 et 0.4.1 : releases publiées ; les anciennes restent « inconnue »)
@@ -24,6 +24,12 @@ OLD = {
     "96e05da6572f6e4808b7f7402ccc9c584fc2257d7e5ea2478fc725663bdc27b4": "0.4.1",  # dxgi.dll
     "275ffa781b2d244ad269d1d65d4e5b68a12a3f89ff2baaec58d100eb5a1ff411": "0.4.1",  # version.dll
     "1a584a9b0333e0c3be4ab32e00901c545ca16a620a56784a67cacf003c041739": "0.4.1",  # winmm.dll
+    "29a6c6fa80f0efac4271d786e1f84da62bc85ae0acab7ff437ca2349cc621977": "0.4.2",  # d3d12.dll
+    "6e6fdb5e97f9b09fbe897e219026fcc7c7755d3cb995b1cdfaf6bf2b5cf19e09": "0.4.2",  # dbghelp.dll
+    "83424ebe94e8b8fcd3f6a8ba4922a089ad93b89db9eeeb356beebf6af6d5525a": "0.4.2",  # dinput8.dll
+    "d66d24c98cdc45789d0ec537e113a39859a1178b22faecbcd22414ce5099f77b": "0.4.2",  # dxgi.dll
+    "8363e97250f1f4345cbf3e75344a5508262c9bbafea5ad7a7f0e2ed97742369a": "0.4.2",  # version.dll
+    "77f2867307d7917ad29f09d2ef8ebbc64f250ac66723c527422855151a52e0c4": "0.4.2",  # winmm.dll
 }
 
 

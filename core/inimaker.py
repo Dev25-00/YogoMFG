@@ -1,4 +1,4 @@
-"""Génère dlssg_sm86.ini (mod 0.4.1 et 0.4.2) et décide le multiplicateur automatiquement.
+"""Génère dlssg_sm86.ini (mod 0.4.x) et décide le multiplicateur automatiquement.
 
 Format du mod « dlssg_for_sm86 / SM75 » de sdli1995 (https://github.com/sdli1995/dlssg_for_sm86).
 Clés et valeurs vérifiées dans docs/INSTALL.en.md de la release 0.4.1 ; une clé absente prend le défaut validé du mod.
@@ -16,6 +16,7 @@ ALLOWED = {
     "Logging": {"Level", "Directory", "FrameTiming"},
     "Runtime": {"Mode"},
     "SuperResolution": {"Mode"},
+    "RayReconstruction": {"Mode"},
 }
 
 FIRST_RUN_BASE = 55  # sans mesure : ~55 images réelles visées (180 Hz VRR -> T=177 -> x3, 59 réelles)
@@ -35,7 +36,8 @@ def make(mult):
             "[DLSSG]\nOptimized=1\nPreset=A\n\n"
             "[Logging]\nLevel=2\nDirectory=dlssg_sm86\\logs\nFrameTiming=1\n\n"
             "[Runtime]\nMode=Bundled\n\n"
-            "[SuperResolution]\nMode=Off\n")
+            "[SuperResolution]\nMode=Off\n\n"
+            "[RayReconstruction]\nMode=Off\n")
 
 
 def plan(refresh_hz, vrr, stats=None, ceiling=MOD_MAX, weak=False, user_cap=None):

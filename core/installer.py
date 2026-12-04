@@ -13,6 +13,9 @@ PROXIES = ("version.dll", "dxgi.dll", "d3d12.dll", "dinput8.dll", "winmm.dll", "
 # Ordre de préférence du proxy : une DLL « neutre » d'abord, les DLL graphiques en dernier recours
 # (un proxy dxgi/d3d12 qui reforwarde mal casse le rendu, pas seulement la Frame Generation).
 PREFER = ("version.dll", "winmm.dll", "dinput8.dll", "dbghelp.dll", "dxgi.dll", "d3d12.dll")
+# Jeux où le premier import de PREFER ne charge pas le mod (mesuré : aucun log du mod avec version.dll ;
+# 10 sessions sur 10 avec "proxies.active": "dbghelp.dll", Cyberpunk 2.31, novembre 2026).
+KNOWN_PROXY = {"cyberpunk2077.exe": "dbghelp.dll"}
 BACKUP = "YogoMFG_backup"
 MANIFEST = "manifest.json"
 INI = "dlssg_sm86.ini"
@@ -75,6 +78,9 @@ def pick_proxy(exe_path):
     le jeu croit voir une RTX 20/30 et ne propose même plus la Frame Generation NVIDIA (vécu sur
     CONTROL Resonant, qui importe winmm.dll, et sur Crimson Desert). Repli sur version.dll si le PE est illisible.
     """
+    known = KNOWN_PROXY.get(os.path.basename(exe_path).lower())
+    if known:
+        return known
     imported = set(pe_imports(exe_path))
     if not imported:
         return "version.dll"
@@ -384,6 +390,9 @@ def _selftest():
             assert pick_proxy(exe) == "version.dll", pick_proxy(exe)
             globals()["pe_imports"] = lambda p: ["kernel32.dll", "user32.dll"]
             assert pick_proxy(exe) == "version.dll", "aucun candidat -> repli"
+            globals()["pe_imports"] = lambda p: ["version.dll", "winmm.dll", "dbghelp.dll"]  # imports de Cyberpunk
+            assert pick_proxy(os.path.join(game, "Cyberpunk2077.exe")) == "dbghelp.dll", "cas mesuré prioritaire"
+            assert pick_proxy(exe) == "version.dll", "sans cas connu, PREFER décide"
         finally:
             globals()["pe_imports"] = _pe
 
