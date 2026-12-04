@@ -29,7 +29,7 @@ MOD_ROOT = os.path.join(RES, "mod")
 NPI_BUNDLED = os.path.join(RES, "tools", "npi", "nvidiaProfileInspector.exe")
 
 KOFI_URL = "https://ko-fi.com/lahlouyoussef"
-VERSION = "0.7.7 beta"
+VERSION = "0.7.9 beta"
 
 # palette : fond noir/gris, vert flashy pour textes/boutons uniquement
 BG, SURF, SURF2, EDGE = "#0b0b0d", "#15151a", "#1f1f27", "#2c2c38"
@@ -64,6 +64,9 @@ TR = {
   "terms_body": "YogoMFG injecte des DLL dans le rendu des jeux. Les anti-cheats (EasyAntiCheat, BattlEye, Vanguard…) peuvent détecter cette injection et BANNIR définitivement ton compte, sans recours.\n\n• N'utilise JAMAIS YogoMFG sur un jeu en ligne ou multijoueur compétitif.\n• Réserve-le aux jeux solo / hors ligne.\n• Utilisation à tes risques : aucune garantie, les auteurs ne sont pas responsables d'un bannissement ou d'un dommage.\n• Non affilié à NVIDIA, AMD ni Intel.\n\nAs-tu lu et acceptes-tu ces conditions ?",
   "inst_yes": "● YogoMFG installé : %s", "inst_no": "○ Pas d'installation YogoMFG dans ce dossier",
   "inst_bak": "%d sauvegarde(s) d'origine", "apply_upd": "Mettre à jour",
+  "proxy_label": "Proxy : %s", "proxy_change": "Changer",
+  "mod_active": "✓ Mod actif", "mod_inactive": "⚠ Mod inactif depuis %d j — essaie un autre proxy",
+  "mod_never": "⚠ Mod jamais chargé — essaie un autre proxy",
   "nv_btn": "Optimiser NVIDIA", "nv_title": "Optimisation du profil NVIDIA global",
   "nv_goal": "Ton objectif", "nv_perf": "Performances maximales", "nv_bal": "Équilibré", "nv_qual": "Qualité maximale",
   "nv_vsync": "Anti-tearing : forcer la synchronisation verticale ON (recommandé avec G-Sync/FreeSync + Frame Generation)",
@@ -371,6 +374,9 @@ TR["en"].update({
     "mult_capped": "🔒 Measured in your last session: this game stops at x%d, so higher multipliers are greyed out.",
     "last_measured": " · last measured: x%d",
     "change_exe": "Change .exe", "logs_found": "📊 Logs found — open Analyze for the suggestion.",
+    "proxy_label": "Proxy: %s", "proxy_change": "Change",
+    "mod_active": "✓ Mod active", "mod_inactive": "⚠ Mod inactive for %d d — try another proxy",
+    "mod_never": "⚠ Mod never loaded — try another proxy",
     "did_fg": "Frame Generation ON", "did_reflex": "Reflex ON", "did_rt": "Ray Tracing", "did_pt": "Path Tracing",
     "did_vsync": "V-Sync in-game OFF",
     "about_btn": "About / Credits", "about_title": "About YogoMFG",
@@ -384,6 +390,9 @@ TR["fr"].update({
     "mult_capped": "🔒 Mesuré à ta dernière session : ce jeu s'arrête à x%d, les multiplicateurs au-dessus sont grisés.",
     "last_measured": " · dernière mesure : x%d",
     "change_exe": "Changer le .exe", "logs_found": "📊 Logs trouvés — ouvre Analyser pour la proposition.",
+    "proxy_label": "Proxy : %s", "proxy_change": "Changer",
+    "mod_active": "✓ Mod actif", "mod_inactive": "⚠ Mod inactif depuis %d j — essaie un autre proxy",
+    "mod_never": "⚠ Mod jamais chargé — essaie un autre proxy",
     "about_btn": "À propos / Crédits", "about_title": "À propos de YogoMFG",
     "about_text": "YogoMFG est un projet sans but lucratif, fait pour s'entraider et améliorer le quotidien des anciennes cartes "
                   "graphiques auxquelles on tient encore, et sur lesquelles on compte encore quelques années. Merci à toutes celles "
@@ -1339,6 +1348,16 @@ class App(ctk.CTk):
         self.lbl_inst = ctk.CTkLabel(meta, text="", font=FONT, wraplength=380, justify="left", anchor="w", text_color=DIM)
         self.lbl_inst.pack(anchor="w", pady=(0, 6))
         self.lbl_logs = ctk.CTkLabel(meta, text="", font=FONT, wraplength=380, justify="left", anchor="w", text_color=DIM); self.lbl_logs.pack(anchor="w")
+        # proxy row : proxy utilisé + bouton pour en essayer un autre
+        proxy_row = ctk.CTkFrame(meta, fg_color="transparent"); proxy_row.pack(anchor="w", fill="x", pady=(4, 0))
+        self.lbl_proxy = ctk.CTkLabel(proxy_row, text="", font=FONT, text_color=DIM, anchor="w")
+        self.lbl_proxy.pack(side="left")
+        self.btn_proxy = ctk.CTkButton(proxy_row, text=self.L("proxy_change"), font=FONT,
+                                       fg_color=SURF2, hover_color=GREEN_D, width=90, height=28,
+                                       command=self._cycle_proxy)
+        self.btn_proxy.pack(side="right")
+        self.lbl_mod_load = ctk.CTkLabel(meta, text="", font=FONT, text_color=DIM, anchor="w", wraplength=380)
+        self.lbl_mod_load.pack(anchor="w")
         ctk.CTkLabel(r, text=self.L("exe"), font=FONT_B, text_color=DIM).pack(anchor="w", pady=(12, 0))
         self.cmb = ctk.CTkOptionMenu(r, variable=self.exe, values=[""], font=FONT,
                                      fg_color=SURF2, button_color=GREEN_D, dropdown_font=FONT)
@@ -1415,10 +1434,35 @@ class App(ctk.CTk):
         # Retirer reste possible tant qu'un réglage NVIDIA de ce jeu est à annuler (ex. fichiers retirés sans admin)
         rm = on or bool(exe and nvcp.pending(DATA, os.path.basename(exe)))
         self.btn_remove.configure(state="normal" if rm else "disabled", fg_color="#5a2020" if rm else SURF2)
+        # proxy label + mod load badge
+        appid_now = (self.game or {}).get("appid")
+        if hasattr(self, "lbl_proxy") and self.lbl_proxy.winfo_exists():
+            if exe:
+                want_proxy = self.cfg.get("proxy_override", {}).get(appid_now) or installer.pick_proxy(exe)
+                self.lbl_proxy.configure(text=self.L("proxy_label") % want_proxy)
+                self.btn_proxy.configure(state="disabled" if self._busy else "normal")
+                if on:
+                    state, days = installer.mod_load_status(exe)
+                    if state == "active":
+                        self._fade_text(self.lbl_mod_load, self.L("mod_active"), GREEN)
+                    elif state == "inactive":
+                        self._fade_text(self.lbl_mod_load, self.L("mod_inactive") % int(days), "#f0b63a")
+                    elif state == "never":
+                        self._fade_text(self.lbl_mod_load, self.L("mod_never"), "#f0b63a")
+                    else:
+                        self.lbl_mod_load.configure(text="")
+                else:
+                    self.lbl_mod_load.configure(text="")
+            else:
+                self.lbl_proxy.configure(text="")
+                self.lbl_mod_load.configure(text="")
+                self.btn_proxy.configure(state="disabled")
         self._sync_mode()
         p = self._plan()
         txt = self._result_text(p)
-        cur = bool(on and installer.up_to_date(MOD_ROOT, exe, inimaker.make(st["mult"] or p[0]), st["proxy"] or installer.pick_proxy(exe)))
+        # utilise le proxy souhaité (override ou auto) pour détecter un mismatch avec l'install actuelle
+        _want = self.cfg.get("proxy_override", {}).get(appid_now) or installer.pick_proxy(exe) if exe else "version.dll"
+        cur = bool(on and st["proxy"] == _want and installer.up_to_date(MOD_ROOT, exe, inimaker.make(st["mult"] or p[0]), _want))
         done = bool(exe and on and cur and st["mult"] == p[0])   # installé, à jour, au bon multiplicateur : rien à refaire
         stale = bool(exe and on and not cur)                  # YogoMFG a été mis à jour depuis : réappliquer
         better = bool(exe and on and not done and not stale)  # une session mesurée propose un autre multiplicateur
@@ -1432,6 +1476,25 @@ class App(ctk.CTk):
             self._fade_text(self.lbl_result, "✓ " + txt, "#f0b63a" if p[2] else GREEN)
         else:
             self._fade_text(self.lbl_result, self.L("result_plan") % txt, DIM)
+
+    def _cycle_proxy(self):
+        """Cycle à travers les proxys disponibles pour ce jeu et enregistre la préférence."""
+        if not self.game or not self.exe.get():
+            return
+        exe, appid = self.exe.get(), self.game["appid"]
+        proxies = installer.available_proxies(exe)
+        if not proxies:
+            return
+        cur = self.cfg.get("proxy_override", {}).get(appid) or installer.pick_proxy(exe)
+        try:
+            idx = proxies.index(cur)
+        except ValueError:
+            idx = -1
+        nxt = proxies[(idx + 1) % len(proxies)]
+        self.cfg.setdefault("proxy_override", {})[appid] = nxt
+        config.save(self.cfg)
+        self._log("ℹ proxy → " + nxt + " — clique « Optimiser » pour appliquer")
+        self._refresh_status()
 
     def _mult_max(self, appid=None):
         """Plafond PROUVÉ du jeu (session mesurée), sinon celui du mod (x6) ; la version du plugin ne prouve rien."""
@@ -2039,7 +2102,7 @@ class App(ctk.CTk):
         mult, cap, warn, cal = p
         self._better.discard(appid)                                  # la proposition est appliquée
         prev = installer.status(exe_full)["mult"]
-        proxy = installer.pick_proxy(exe_full)       # la DLL que CE jeu importe vraiment : sinon rien ne se charge
+        proxy = self.cfg.get("proxy_override", {}).get(appid) or installer.pick_proxy(exe_full)
         self.cfg.setdefault("applied", {})[appid] = proxy               # proxy posé pour ce jeu
         self.cfg.setdefault("mult_by_game", {})[appid] = mult          # demandé -> plafond prouvé si le jeu donne moins
         self.cfg.setdefault("installed_exe", {})[appid] = exe_full     # recalibrage au prochain démarrage

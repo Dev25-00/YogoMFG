@@ -1,5 +1,23 @@
 # Changelog — YogoMFG
 
+## 0.7.9 beta
+
+- **Sélecteur de proxy** (`yogomfg.py`, `core/installer.py`) : le proxy DLL utilisé par le jeu est affiché dans la
+  fiche du jeu avec un bouton « Changer » qui cycle à travers les proxys compatibles (détectés depuis les imports PE
+  du `.exe`). La préférence est enregistrée dans `proxy_override` dans la config ; « Optimiser » l'applique.
+  Si le proxy sélectionné diffère de celui installé, le bouton passe en « Mettre à jour » automatiquement.
+- **Badge d'état du mod** : indicateur « ✓ Mod actif », « ⚠ Mod inactif depuis N j » ou « ⚠ Mod jamais chargé »
+  basé sur la date du log `dlssg_sm86.log` comparée à la date du manifeste d'installation. Aide à diagnostiquer
+  un proxy qui ne charge pas et invite à en essayer un autre.
+- `core/installer.py` : `available_proxies(exe_path)` retourne les proxys dans l'ordre de préférence filtrés par
+  les imports PE du jeu ; `mod_load_status(exe_path)` compare log vs manifeste (lecture seule).
+
+## 0.7.8 beta
+
+- **Détection du bon exe pour Cyberpunk 2077** (`core/steam.py`) : `scc.exe` (compilateur REDmod, 124 Mo) était
+  sélectionné avant `Cyberpunk2077.exe` (63 Mo) car le tri se fait par taille décroissante. Les dossiers `redmod`
+  sont désormais exclus du scan. Cyberpunk est maintenant installé dans `bin\x64\` avec `dbghelp.dll` comme attendu.
+
 ## 0.7.7 beta
 
 - Mod embarqué : **0.4.3** (release de sdli1995 du 2026-12-03) à la place de la 0.4.2. Remplacement direct :

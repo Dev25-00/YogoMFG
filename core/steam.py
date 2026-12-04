@@ -33,9 +33,12 @@ def _render_exes(game_dir):
     """Exes candidats au moteur de rendu, tri par taille desc, bruit filtré."""
     noise = ("unins", "crashreport", "launcher", "setup", "redist", "vcredist",
              "dxsetup", "touchup", "benchmark", "config", "eac", "battleye", "3dmark")
+    path_noise = ("redmod",)  # REDmod tools dir (scc.exe 124 MB > Cyberpunk2077.exe 63 MB)
     hits = []
     for dp, _, files in os.walk(game_dir):
         if dp.count(os.sep) - game_dir.count(os.sep) > 3:
+            continue
+        if any(n in dp.lower() for n in path_noise):
             continue
         for f in files:
             if f.lower().endswith(".exe") and not any(n in f.lower() for n in noise):

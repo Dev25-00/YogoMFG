@@ -326,6 +326,37 @@ def mod_current(mod_root, exe_path, proxy="version.dll"):
     return True
 
 
+def available_proxies(exe_path):
+    """DLL proxys utilisables par ce jeu (dans l'ordre de préférence, selon ses imports PE)."""
+    imported = set(pe_imports(exe_path))
+    if not imported:
+        return list(PREFER)
+    result = [p for p in PREFER if p in imported]
+    return result or list(PREFER)
+
+
+def mod_load_status(exe_path):
+    """État de chargement du mod : ('active'|'inactive'|'never'|'unknown', jours depuis dernière activité).
+
+    Compare la date du log dlssg_sm86.log à la date du manifeste d'installation.
+    'active' = log plus récent que le manifeste (mod chargé après l'install)
+    'inactive' = log plus ancien que le manifeste (mod pas chargé depuis la dernière install)
+    'never' = pas de log (mod jamais chargé)
+    """
+    import time
+    game_dir = os.path.dirname(exe_path)
+    log_path = os.path.join(game_dir, FOLDER, "logs", "dlssg_sm86.log")
+    man_path = os.path.join(game_dir, BACKUP, MANIFEST)
+    if not os.path.isfile(man_path):
+        return "unknown", 0
+    if not os.path.isfile(log_path):
+        return "never", 0
+    log_mtime = os.path.getmtime(log_path)
+    man_mtime = os.path.getmtime(man_path)
+    days = (time.time() - log_mtime) / 86400
+    return ("active" if log_mtime >= man_mtime else "inactive"), days
+
+
 def check_apply(mod_root, exe_path, proxy="version.dll", applied_proxy=None):
     """Peut-on (ré)appliquer ici sans rien casser ? Retourne (ok, code, détail).
 
