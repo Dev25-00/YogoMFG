@@ -29,7 +29,7 @@ MOD_ROOT = os.path.join(RES, "mod")
 NPI_BUNDLED = os.path.join(RES, "tools", "npi", "nvidiaProfileInspector.exe")
 
 KOFI_URL = "https://ko-fi.com/lahlouyoussef"
-VERSION = "0.7.9 beta"
+VERSION = "0.8.0 beta"
 
 # palette : fond noir/gris, vert flashy pour textes/boutons uniquement
 BG, SURF, SURF2, EDGE = "#0b0b0d", "#15151a", "#1f1f27", "#2c2c38"
@@ -491,6 +491,210 @@ TR["en"].update({
     "rm_need_admin": "This game's NVIDIA settings are still in place: restart YogoMFG as administrator, then \"Remove "
                      "and restore\" again.",
 })
+# 0.8.0 : réglages du mod choisis par le joueur. Libellés des valeurs séparés par « | », dans l'ordre de MOD_UI_VALUES.
+TR["fr"].update({
+    "mo_btn": "⚙ Réglages du mod (qualité, VRAM, FPS)", "mo_title": "Réglages du mod",
+    "mo_intro": "Ces réglages valent pour tous tes jeux. Les ★ sont recommandés pour une RTX 20/30 de 8 Go qui streame avec "
+                "OBS. Ils s'appliquent au prochain clic sur « Optimiser » ou « Mettre à jour » d'un jeu, puis au lancement du "
+                "jeu : le mod lit ses réglages une seule fois, au démarrage. Seule la touche de comparaison agit en pleine partie.",
+    "mo_more": "ⓘ Explication", "mo_less": "ⓘ Masquer", "mo_reset": "Remettre les recommandés",
+    "mo_saved": "réglage du mod « %s » → %s. Clique « Mettre à jour l'optimisation » sur tes jeux, puis relance le jeu.",
+    "mo_fps_t": "Images affichées visées",
+    "mo_fps_s": "Combien d'images par seconde tu veux voir à l'écran. YogoMFG choisit le multiplicateur pour y arriver.",
+    "mo_fps_l": "C'est l'objectif final. Exemple : 120 visées et 30 images vraiment calculées par la carte → multiplicateur x4 "
+                "(30 × 4 = 120). YogoMFG mesure ta partie et prend le plus petit multiplicateur qui atteint ce chiffre : un "
+                "petit multiplicateur donne moins de latence et moins d'artefacts.\n\n"
+                "• 120 ★ : recommandé en streaming et en ray tracing lourd. Moins d'images à générer, donc la carte garde de la "
+                "marge pour les vraies images. OBS diffuse de toute façon à 60.\n"
+                "• 144 : écran 144 Hz et jeu plus léger.\n"
+                "• Écran : vise la fréquence maximale de ton écran (moins 3 avec G-Sync/FreeSync), comme avant la 0.8.0. Le "
+                "plus fluide, mais le plus exigeant.\n"
+                "• 60 / 90 : jeux lents, à la manette, ou carte déjà très chargée.\n\n"
+                "Cette cible est écrite comme plafond FPS dans le profil NVIDIA du jeu.",
+    "mo_fps_v": "60|90|120 ★|144|Écran",
+    "mo_fg_mode_t": "Frame Generation : Qualité ou Performance",
+    "mo_fg_mode_s": "Performance = calcul allégé de la génération d'images, qui prend moins de mémoire vidéo (VRAM).",
+    "mo_fg_mode_l": "La génération d'images utilise un petit réseau de neurones.\n\n"
+                    "• Qualité : calcul identique à celui de NVIDIA. C'est l'image de référence.\n"
+                    "• Performance ★ : le même réseau en version allégée (calcul en entiers INT8 et « 2:4 sparse », une "
+                    "capacité des RTX 30 qui saute la moitié des multiplications inutiles). Il occupe moins de VRAM, ce qui "
+                    "compte avec 8 Go quand OBS tourne en même temps. L'auteur du mod n'a pas publié le gain exact en Mo.\n\n"
+                    "Ce mode est récent : le correctif 0.4.3-bugfix2 du mod, embarqué ici, a réparé ses plantages. Si tu vois "
+                    "un défaut sur les images générées (bords qui scintillent, HUD qui bave), reviens sur Qualité.",
+    "mo_fg_mode_v": "Qualité|Performance ★",
+    "mo_preset_t": "Préréglage de la Frame Generation",
+    "mo_preset_s": "C = FG Lite : chaque image générée coûte environ 30 % de calcul en moins.",
+    "mo_preset_l": "• A ★ : standard, la meilleure image générée.\n"
+                   "• B : traite le HUD (menus, viseur, texte) à part pour qu'il ne bave pas. Ne marche que si le jeu fournit "
+                   "une image sans HUD. La plupart ne le font pas : B donne alors la même image que A et gaspille de la VRAM "
+                   "(environ 130 Mo en 4K).\n"
+                   "• C · FG Lite : 30 à 54 % de calcul en moins par image générée. Mesuré sur RTX 3070 en 4K : Cyberpunk en "
+                   "path tracing +3,6 % d'images réelles, A Plague Tale +9,5 %. Prix : bords et HUD un peu moins nets sur les "
+                   "images générées.\n\n"
+                   "Conseil : si tu n'atteins pas 30 images réelles, essaie C avant de baisser les graphismes du jeu.",
+    "mo_preset_v": "A · Standard ★|B · HUD à part|C · FG Lite",
+    "mo_tier_t": "Précision du calcul de la Frame Generation",
+    "mo_tier_s": "1 = identique à NVIDIA. 2 et 3 = un peu plus rapides, image très légèrement différente.",
+    "mo_tier_l": "• 1 ★ : résultat identique, bit pour bit, au calcul officiel de NVIDIA, avec déjà toutes les accélérations "
+                 "sans perte.\n"
+                 "• 2 : ajoute des raccourcis avec une perte invisible à l'œil (côte à côte, aucune différence visible). Gain "
+                 "mesuré : environ 2 % sur le coût de la Frame Generation, presque rien sur tes FPS.\n"
+                 "• 3 : tous les raccourcis. Le plus rapide, avec la plus grande perte d'image.\n\n"
+                 "Le gain est faible : reste sur 1, sauf pour essayer.",
+    "mo_tier_v": "1 · Comme NVIDIA ★|2 · Rapide|3 · Plus rapide",
+    "mo_sr_t": "Super Résolution (DLSS) accélérée",
+    "mo_sr_s": "Auto-PERF : l'agrandissement DLSS en mode Performance calcule 1,6 fois plus vite, environ +10 % de FPS.",
+    "mo_sr_l": "Le DLSS du jeu calcule l'image en plus petite définition puis l'agrandit. Le mod sait faire cet agrandissement "
+               "plus vite sur RTX 20 et 30.\n\n"
+               "• Off : le DLSS du jeu reste tel quel.\n"
+               "• Auto-PERF ★ : quand le DLSS du jeu est en Performance ou Ultra Performance, le calcul passe en version "
+               "accélérée : 1,57 à 1,77 fois plus rapide (mesuré dans Cyberpunk), environ +10 % de FPS au total. En DLSS "
+               "Qualité, Équilibré ou DLAA, rien ne change.\n"
+               "• Auto-INT8 : accélération plus douce (1,2 à 1,4 fois), image quasi identique à l'officielle. À choisir si "
+               "Auto-PERF fait apparaître un défaut (lignes fines qui scintillent).\n\n"
+               "Compatible avec le DLSS 4.5 activé dans l'application NVIDIA (préréglages M et L). Pour en profiter, règle le "
+               "DLSS du jeu sur Performance. Pour comparer en pleine partie : touche de comparaison, plus bas.",
+    "mo_sr_v": "Off|Auto-PERF ★|Auto-INT8 (fidèle)",
+    "mo_rr_t": "Ray Reconstruction accélérée",
+    "mo_rr_s": "Jeux en ray tracing ou path tracing avec Ray Reconstruction : environ +15 % d'images réelles.",
+    "mo_rr_l": "La Ray Reconstruction (DLSS RR) nettoie le « bruit » du ray tracing. C'est un calcul lourd : environ 16 ms "
+               "par image en 4K.\n\n"
+               "• Off : rien n'est touché.\n"
+               "• Performance ★ : 1,41 fois plus rapide (−4,9 ms en 4K). Mesuré : environ +7 images réelles (+15 %) dans "
+               "Cyberpunk 2077 en path tracing.\n"
+               "• Mixed : 1,34 fois plus rapide, l'image la plus fidèle. À choisir si tu vois des points brillants ou des "
+               "taches.\n\n"
+               "Sans effet ni coût dans les jeux qui n'utilisent pas la Ray Reconstruction. Pilote NVIDIA 580 ou plus récent "
+               "requis (déjà exigé par YogoMFG).",
+    "mo_rr_v": "Off|Performance ★|Mixed (fidèle)",
+    "mo_toggle_t": "Touche de comparaison en jeu",
+    "mo_toggle_s": "En pleine partie, une touche bascule entre les calculs accélérés du mod et ceux de NVIDIA, sans redémarrer.",
+    "mo_toggle_l": "C'est le seul réglage qui agit en direct. Une pression bascule la Super Résolution et la Ray "
+                   "Reconstruction de la version accélérée du mod à la version officielle de NVIDIA, dès l'image suivante. "
+                   "Une deuxième pression revient.\n\n"
+                   "Méthode : arrête-toi devant une scène chargée, attends 30 secondes, note les FPS, appuie, compare l'image "
+                   "et les FPS, puis appuie de nouveau. Tu sais alors si l'accélération vaut le coup dans CE jeu. Active aussi "
+                   "« Affichage des mesures » pendant ce test.\n\n"
+                   "Elle ne change pas la Frame Generation : pour celle-ci, change le réglage puis relance le jeu.\n"
+                   "• F10 ★ : rarement utilisée par les jeux.\n"
+                   "• F9 : sert souvent au chargement rapide dans les jeux, attention.\n"
+                   "• Fin : autre choix.\n"
+                   "• Off : pas de touche.",
+    "mo_toggle_v": "Off|F10 ★|F9|Fin",
+    "mo_hud_t": "Affichage des mesures en jeu",
+    "mo_hud_s": "Petit cadre en haut à gauche : mode actif, temps de calcul en millisecondes, rythme des images.",
+    "mo_hud_l": "Affiche en haut à gauche de l'image :\n"
+                "• ligne 1 : le mode actif de la Super Résolution et de la Ray Reconstruction et leur temps de calcul en "
+                "millisecondes (« ORIG » en orange quand la touche de comparaison est sur la version NVIDIA) ;\n"
+                "• ligne 2 : le temps de la Frame Generation et le rythme des images ([RL] = image réelle, [G1] [G2]… = images "
+                "générées).\n\n"
+                "Off ★ pendant un stream : ce cadre est dessiné dans l'image du jeu, donc OBS le diffuse. Mets On le temps d'un "
+                "test avec la touche de comparaison, puis remets Off. Aucun coût quand il est sur Off.",
+    "mo_hud_v": "Off ★|On",
+    "tip_optimize": "Pose le mod Frame Generation, règle le profil NVIDIA de CE jeu et le plafond x6 du profil global. Tout est "
+                    "choisi pour une image propre : le plus petit multiplicateur (x3 à x6) qui atteint tes images affichées "
+                    "visées (Réglages du mod). Les fichiers d'origine sont sauvegardés avant.",
+})
+TR["en"].update({
+    "mo_btn": "⚙ Mod settings (quality, VRAM, FPS)", "mo_title": "Mod settings",
+    "mo_intro": "These settings apply to all your games. ★ marks the recommended choice for an 8 GB RTX 20/30 that streams "
+                "with OBS. They take effect at the next \"Optimize\" or \"Update\" click on a game, then when the game starts: "
+                "the mod reads its settings once, at launch. Only the comparison key works mid-game.",
+    "mo_more": "ⓘ Explanation", "mo_less": "ⓘ Hide", "mo_reset": "Back to recommended",
+    "mo_saved": "mod setting \"%s\" → %s. Click \"Update the optimization\" on your games, then restart the game.",
+    "mo_fps_t": "Target displayed frames",
+    "mo_fps_s": "How many frames per second you want on screen. YogoMFG picks the multiplier to get there.",
+    "mo_fps_l": "This is the end goal. Example: 120 targeted and 30 frames really rendered by the card → x4 multiplier "
+                "(30 × 4 = 120). YogoMFG measures your session and takes the smallest multiplier that reaches it: a small "
+                "multiplier means less latency and fewer artefacts.\n\n"
+                "• 120 ★: recommended for streaming and heavy ray tracing. Fewer frames to generate, so the card keeps headroom "
+                "for the real frames. OBS streams at 60 anyway.\n"
+                "• 144: 144 Hz screen and a lighter game.\n"
+                "• Screen: targets your screen's maximum refresh rate (minus 3 with G-Sync/FreeSync), as before 0.8.0. The "
+                "smoothest, and the most demanding.\n"
+                "• 60 / 90: slow games, gamepad play, or a card that is already very busy.\n\n"
+                "This target is written as the FPS cap in the game's NVIDIA profile.",
+    "mo_fps_v": "60|90|120 ★|144|Screen",
+    "mo_fg_mode_t": "Frame Generation: Quality or Performance",
+    "mo_fg_mode_s": "Performance = lighter frame-generation maths that use less video memory (VRAM).",
+    "mo_fg_mode_l": "Frame generation runs a small neural network.\n\n"
+                    "• Quality: the same maths as NVIDIA. This is the reference image.\n"
+                    "• Performance ★: the same network, lightened (INT8 integer maths and \"2:4 sparse\", an RTX 30 feature "
+                    "that skips half of the useless multiplications). It uses less VRAM, which matters with 8 GB while OBS "
+                    "runs. The mod's author has not published the exact saving in MB.\n\n"
+                    "This mode is new: the mod's 0.4.3-bugfix2 fix, shipped here, repaired its crashes. If generated frames "
+                    "show a defect (flickering edges, smeared HUD), go back to Quality.",
+    "mo_fg_mode_v": "Quality|Performance ★",
+    "mo_preset_t": "Frame Generation preset",
+    "mo_preset_s": "C = FG Lite: each generated frame costs about 30% less work.",
+    "mo_preset_l": "• A ★: standard, the best generated image.\n"
+                   "• B: handles the HUD (menus, crosshair, text) separately so it does not smear. Works only when the game "
+                   "provides a HUD-less image. Most games do not: B then looks the same as A and wastes VRAM (about 130 MB "
+                   "at 4K).\n"
+                   "• C · FG Lite: 30 to 54% less work per generated frame. Measured on an RTX 3070 at 4K: Cyberpunk path "
+                   "tracing +3.6% real frames, A Plague Tale +9.5%. The price: slightly softer edges and HUD on generated "
+                   "frames.\n\n"
+                   "Tip: if you do not reach 30 real frames, try C before lowering the game's graphics.",
+    "mo_preset_v": "A · Standard ★|B · Separate HUD|C · FG Lite",
+    "mo_tier_t": "Frame Generation precision",
+    "mo_tier_s": "1 = identical to NVIDIA. 2 and 3 = slightly faster, very slightly different image.",
+    "mo_tier_l": "• 1 ★: bit-for-bit the same result as NVIDIA's official maths, with every lossless speed-up already on.\n"
+                 "• 2: adds shortcuts with a loss you cannot see (side by side, no visible difference). Measured gain: about "
+                 "2% of the frame-generation cost, next to nothing on your FPS.\n"
+                 "• 3: every shortcut. The fastest, with the largest image loss.\n\n"
+                 "The gain is small: stay on 1 unless you want to try.",
+    "mo_tier_v": "1 · Like NVIDIA ★|2 · Fast|3 · Faster",
+    "mo_sr_t": "Accelerated Super Resolution (DLSS)",
+    "mo_sr_s": "Auto-PERF: DLSS upscaling in Performance mode runs 1.6 times faster, about +10% FPS.",
+    "mo_sr_l": "The game's DLSS renders a smaller image and then enlarges it. The mod can do that enlargement faster on RTX 20 "
+               "and 30.\n\n"
+               "• Off: the game's DLSS stays as it is.\n"
+               "• Auto-PERF ★: when the game's DLSS is on Performance or Ultra Performance, the work switches to the "
+               "accelerated version: 1.57 to 1.77 times faster (measured in Cyberpunk), about +10% FPS overall. On DLSS "
+               "Quality, Balanced or DLAA nothing changes.\n"
+               "• Auto-INT8: a gentler speed-up (1.2 to 1.4 times), image almost identical to the official one. Pick it if "
+               "Auto-PERF shows a defect (flickering thin lines).\n\n"
+               "Works with DLSS 4.5 turned on in the NVIDIA app (presets M and L). To benefit, set the game's DLSS to "
+               "Performance. To compare mid-game: comparison key, below.",
+    "mo_sr_v": "Off|Auto-PERF ★|Auto-INT8 (faithful)",
+    "mo_rr_t": "Accelerated Ray Reconstruction",
+    "mo_rr_s": "Ray-traced or path-traced games with Ray Reconstruction: about +15% real frames.",
+    "mo_rr_l": "Ray Reconstruction (DLSS RR) cleans the ray-tracing \"noise\". It is heavy: about 16 ms per frame at 4K.\n\n"
+               "• Off: nothing is touched.\n"
+               "• Performance ★: 1.41 times faster (−4.9 ms at 4K). Measured: about +7 real frames (+15%) in Cyberpunk 2077 "
+               "with path tracing.\n"
+               "• Mixed: 1.34 times faster, the most faithful image. Pick it if you see bright dots or blotches.\n\n"
+               "No effect and no cost in games that do not use Ray Reconstruction. NVIDIA driver 580 or newer required "
+               "(already required by YogoMFG).",
+    "mo_rr_v": "Off|Performance ★|Mixed (faithful)",
+    "mo_toggle_t": "In-game comparison key",
+    "mo_toggle_s": "Mid-game, one key flips between the mod's accelerated maths and NVIDIA's, with no restart.",
+    "mo_toggle_l": "This is the only setting that works live. One press switches Super Resolution and Ray Reconstruction from "
+                   "the mod's accelerated version to NVIDIA's official one, from the next frame. A second press switches back."
+                   "\n\nMethod: stop in front of a busy scene, wait 30 seconds, note the FPS, press, compare the image and the "
+                   "FPS, then press again. You then know whether the speed-up is worth it in THIS game. Turn on \"In-game "
+                   "readout\" during the test too.\n\n"
+                   "It does not change Frame Generation: for that, change the setting and restart the game.\n"
+                   "• F10 ★: rarely used by games.\n"
+                   "• F9: often quick-load in games, careful.\n"
+                   "• End: another choice.\n"
+                   "• Off: no key.",
+    "mo_toggle_v": "Off|F10 ★|F9|End",
+    "mo_hud_t": "In-game readout",
+    "mo_hud_s": "Small box in the top-left corner: active mode, work time in milliseconds, frame rhythm.",
+    "mo_hud_l": "Shows in the top-left corner of the image:\n"
+                "• line 1: the active Super Resolution and Ray Reconstruction mode and their work time in milliseconds "
+                "(\"ORIG\" in orange when the comparison key is on NVIDIA's version);\n"
+                "• line 2: the Frame Generation time and the frame rhythm ([RL] = real frame, [G1] [G2]… = generated frames)."
+                "\n\nOff ★ while streaming: the box is drawn inside the game image, so OBS broadcasts it. Turn it On for a "
+                "test with the comparison key, then back Off. No cost when Off.",
+    "mo_hud_v": "Off ★|On",
+    "tip_optimize": "Installs the Frame Generation mod, sets THIS game's NVIDIA profile and the global x6 ceiling. Everything is "
+                    "chosen for a clean image: the smallest multiplier (x3 to x6) that reaches your target displayed frames "
+                    "(Mod settings). The original files are backed up first.",
+})
+MOD_UI = ("fps", "fg_mode", "preset", "tier", "sr", "rr", "toggle", "hud")
+MOD_UI_VALUES = dict({"fps": ("60", "90", "120", "144", "auto")}, **{k: v[2] for k, v in inimaker.OPTIONS.items()})
 for _c in i18n.CODES:                       # langues supplémentaires : ce qui manque retombe sur l'anglais
     if _c not in ("fr", "en"):
         TR[_c] = {**TR["en"], **i18n.section("TR", _c)}
@@ -1348,22 +1552,26 @@ class App(ctk.CTk):
         self.lbl_inst = ctk.CTkLabel(meta, text="", font=FONT, wraplength=380, justify="left", anchor="w", text_color=DIM)
         self.lbl_inst.pack(anchor="w", pady=(0, 6))
         self.lbl_logs = ctk.CTkLabel(meta, text="", font=FONT, wraplength=380, justify="left", anchor="w", text_color=DIM); self.lbl_logs.pack(anchor="w")
-        # proxy row : proxy utilisé + bouton pour en essayer un autre
-        proxy_row = ctk.CTkFrame(meta, fg_color="transparent"); proxy_row.pack(anchor="w", fill="x", pady=(4, 0))
-        self.lbl_proxy = ctk.CTkLabel(proxy_row, text="", font=FONT, text_color=DIM, anchor="w")
-        self.lbl_proxy.pack(side="left")
-        self.btn_proxy = ctk.CTkButton(proxy_row, text=self.L("proxy_change"), font=FONT,
-                                       fg_color=SURF2, hover_color=GREEN_D, width=90, height=28,
-                                       command=self._cycle_proxy)
-        self.btn_proxy.pack(side="right")
-        self.lbl_mod_load = ctk.CTkLabel(meta, text="", font=FONT, text_color=DIM, anchor="w", wraplength=380)
-        self.lbl_mod_load.pack(anchor="w")
         ctk.CTkLabel(r, text=self.L("exe"), font=FONT_B, text_color=DIM).pack(anchor="w", pady=(12, 0))
         self.cmb = ctk.CTkOptionMenu(r, variable=self.exe, values=[""], font=FONT,
                                      fg_color=SURF2, button_color=GREEN_D, dropdown_font=FONT)
         self.cmb.pack(anchor="w", fill="x")
         ctk.CTkButton(r, text=self.L("change_exe"), font=FONT, fg_color=SURF2,
                       hover_color=GREEN_D, command=self._pick_exe).pack(anchor="w", pady=(6, 0))
+        # proxy row : proxy utilisé + bouton pour en essayer un autre
+        proxy_row = ctk.CTkFrame(r, fg_color="transparent"); proxy_row.pack(anchor="w", fill="x", pady=(8, 0))
+        self.lbl_proxy = ctk.CTkLabel(proxy_row, text=self.L("proxy_label") % "—", font=FONT_B, text_color=DIM, anchor="w")
+        self.lbl_proxy.pack(side="left")
+        self.btn_proxy = ctk.CTkButton(proxy_row, text=self.L("proxy_change"), font=FONT_B,
+                                       fg_color=GREEN_D, hover_color=GREEN, text_color=BG,
+                                       width=120, height=36, command=self._cycle_proxy)
+        self.btn_proxy.pack(side="right")
+        self.lbl_mod_load = ctk.CTkLabel(r, text="", font=FONT, text_color=DIM, anchor="w", wraplength=520)
+        self.lbl_mod_load.pack(anchor="w")
+        self.btn_modopts = ctk.CTkButton(r, text=self.L("mo_btn"), font=FONT_B, height=40, fg_color=SURF2,
+                                         hover_color=GREEN_D, command=self._open_mod_opts)
+        self.btn_modopts.pack(anchor="w", fill="x", pady=(10, 0))
+        Tooltip(self.btn_modopts, self.L("mo_intro"))
         # mode : Recommandé (calcul automatique) ou Manuel (le joueur choisit x3..x6) ; le reste est toujours automatique
         self.seg_mode = ctk.CTkSegmentedButton(r, values=[self.L("mode_auto"), self.L("mode_manual")], font=FONT_B,
                                                selected_color=GREEN_D, selected_hover_color=GREEN, command=self._on_mode)
@@ -1462,7 +1670,8 @@ class App(ctk.CTk):
         txt = self._result_text(p)
         # utilise le proxy souhaité (override ou auto) pour détecter un mismatch avec l'install actuelle
         _want = self.cfg.get("proxy_override", {}).get(appid_now) or installer.pick_proxy(exe) if exe else "version.dll"
-        cur = bool(on and st["proxy"] == _want and installer.up_to_date(MOD_ROOT, exe, inimaker.make(st["mult"] or p[0]), _want))
+        cur = bool(on and st["proxy"] == _want and installer.up_to_date(
+            MOD_ROOT, exe, inimaker.make(st["mult"] or p[0], self._mod_opts()), _want))
         done = bool(exe and on and cur and st["mult"] == p[0])   # installé, à jour, au bon multiplicateur : rien à refaire
         stale = bool(exe and on and not cur)                  # YogoMFG a été mis à jour depuis : réappliquer
         better = bool(exe and on and not done and not stale)  # une session mesurée propose un autre multiplicateur
@@ -1507,7 +1716,8 @@ class App(ctk.CTk):
         if stats is False:
             stats = self._stats.get(exe)
         weak = inimaker.weak_gpu((self.hw or {}).get("name"))
-        p = inimaker.plan(self.refresh, bool(self.vrr), stats, self._mult_max(appid), weak, self._caps.get(exe))
+        caps = [c for c in (self._caps.get(exe), inimaker.fps_cap(self.cfg.get("fps_target"))) if c]
+        p = inimaker.plan(self.refresh, bool(self.vrr), stats, self._mult_max(appid), weak, min(caps) if caps else None)
         man = self.cfg.get("manual_mult", {}).get(appid or (self.game or {}).get("appid"))
         if man and p[1]:                                  # Manuel : le choix du joueur, sans bride proven_cap
             m = max(inimaker.MIN_MULT, min(6, int(man)))
@@ -2035,6 +2245,69 @@ class App(ctk.CTk):
             ctk.CTkButton(body, text=label, font=FONT, anchor="w", height=40, fg_color=SURF, hover_color=GREEN_D,
                           command=lambda u=url: webbrowser.open(u)).pack(fill="x", padx=18, pady=4)
 
+    # ---------- réglages du mod (0.8.0) : choix du joueur, recommandés cochés ★, explication dépliable ----------
+    def _mod_opts(self):
+        return inimaker.clean_opts(self.cfg.get("mod_opts"))
+
+    def _mo_get(self, k):
+        if k == "fps":
+            v = self.cfg.get("fps_target")
+            return v if v in inimaker.FPS_TARGETS else inimaker.FPS_DEFAULT
+        return self._mod_opts()[k]
+
+    def _mo_set(self, k, v):
+        if k == "fps":
+            self.cfg["fps_target"] = v
+        else:
+            self.cfg.setdefault("mod_opts", {})[k] = v
+        config.save(self.cfg)
+        self._log("ℹ " + self.L("mo_saved") % (self.L(f"mo_{k}_t"), v))
+        self._refresh_status()
+
+    def _mo_reset(self):
+        self.cfg["mod_opts"], self.cfg["fps_target"] = {}, inimaker.FPS_DEFAULT
+        config.save(self.cfg)
+        self._refresh_status()
+        self._open_mod_opts()
+
+    def _mo_toggle(self, more, btn):
+        if more.winfo_ismapped():
+            more.pack_forget()
+            btn.configure(text=self.L("mo_more"))
+        else:
+            more.pack(fill="x", padx=12, pady=(0, 12))
+            btn.configure(text=self.L("mo_less"))
+
+    def _open_mod_opts(self):
+        if self._busy:
+            return
+        body, bar = self._overlay(self.L("mo_title"))
+        ctk.CTkButton(bar, text=self.L("close"), font=FONT_B, width=140, height=46, fg_color=SURF2,
+                      hover_color=EDGE, command=self._close_overlay).pack(side="left")
+        ctk.CTkButton(bar, text=self.L("mo_reset"), font=FONT_B, height=46, fg_color=GREEN_D, hover_color=GREEN,
+                      text_color=BG, command=self._mo_reset).pack(side="right")
+        ctk.CTkLabel(body, text=self.L("mo_intro"), font=FONT, text_color=DIM, wraplength=760,
+                     justify="left").pack(anchor="w", padx=14, pady=(12, 6))
+        for k in MOD_UI:
+            vals, labels = MOD_UI_VALUES[k], self.L(f"mo_{k}_v").split("|")
+            card = ctk.CTkFrame(body, fg_color=SURF, corner_radius=12)
+            card.pack(fill="x", padx=10, pady=6)
+            head = ctk.CTkFrame(card, fg_color="transparent"); head.pack(fill="x", padx=12, pady=(10, 0))
+            ctk.CTkLabel(head, text=self.L(f"mo_{k}_t"), font=FONT_B, text_color=GREEN).pack(side="left")
+            more = ctk.CTkLabel(card, text=self.L(f"mo_{k}_l"), font=FONT, text_color=TXT, fg_color=BG,
+                                corner_radius=10, wraplength=740, justify="left", anchor="w", padx=12, pady=10)
+            btn = ctk.CTkButton(head, text=self.L("mo_more"), font=FONT, width=150, height=32, fg_color=SURF2,
+                                hover_color=EDGE)
+            btn.configure(command=lambda m=more, b=btn: self._mo_toggle(m, b))
+            btn.pack(side="right")
+            ctk.CTkLabel(card, text=self.L(f"mo_{k}_s"), font=FONT, text_color=DIM, wraplength=740,
+                         justify="left").pack(anchor="w", padx=12, pady=(2, 6))
+            seg = ctk.CTkSegmentedButton(card, values=labels, font=FONT_B, selected_color=GREEN_D,
+                                         selected_hover_color=GREEN,
+                                         command=lambda lbl, k=k, m=dict(zip(labels, vals)): self._mo_set(k, m[lbl]))
+            seg.set(dict(zip(vals, labels))[self._mo_get(k)])
+            seg.pack(fill="x", padx=12, pady=(0, 12))
+
     def _pick_npi(self):
         p = filedialog.askopenfilename(title="nvidiaProfileInspector.exe", filetypes=[("exe", "*.exe")])
         if p: self.npi.set(p)
@@ -2147,7 +2420,7 @@ class App(ctk.CTk):
         L, exe, results = self.L, os.path.basename(exe_full), []
         post(0.1, "⏳ " + L("opt_files"))
         try:
-            acts = installer.install(MOD_ROOT, exe_full, inimaker.make(mult), proxy)
+            acts = installer.install(MOD_ROOT, exe_full, inimaker.make(mult, self._mod_opts()), proxy)
             post(0.45, "✓ " + ", ".join(acts))
             results.append((L("rc_mod") % mult, True))
         except Exception as e:

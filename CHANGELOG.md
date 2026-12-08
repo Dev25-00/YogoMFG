@@ -1,5 +1,34 @@
 # Changelog — YogoMFG
 
+## 0.8.0 beta
+
+- **Réglages du mod** (`yogomfg.py`, bouton « ⚙ Réglages du mod » dans la fiche du jeu) : le joueur choisit les options
+  du mod au lieu de valeurs fixes. Chaque option a un titre, une phrase courte et une explication détaillée qui se déplie
+  (bouton « ⓘ Explication »), avec les mesures publiées par l'auteur du mod. Les valeurs recommandées (★) sont
+  sélectionnées par défaut ; « Remettre les recommandés » y revient. Les réglages valent pour tous les jeux et
+  s'appliquent au prochain « Optimiser » ou « Mettre à jour l'optimisation » (le mod lit son INI au lancement du jeu).
+- Options proposées, uniquement avec les valeurs que le mod accepte (une valeur invalide y coupe la fonction) :
+  - images affichées visées : 60, 90, **120**, 144 ou fréquence de l'écran (comportement d'avant). Elle devient le
+    plafond FPS du profil NVIDIA du jeu et la cible du calcul du multiplicateur ;
+  - Frame Generation `[DLSSG] Mode` : Quality ou **Performance** (calcul INT8 « 2:4 sparse », moins de VRAM) ;
+  - `[DLSSG] Preset` : **A**, B (HUD recomposé) ou C (FG Lite, 30 à 54 % de calcul en moins par image générée) ;
+  - `[DLSSG] Optimized` : **1** (identique à NVIDIA), 2 ou 3 ;
+  - `[SuperResolution] Mode` : Off, **Auto-PERF** (≈ +10 % de FPS en DLSS Performance) ou Auto-INT8 ;
+  - `[RayReconstruction] Mode` : Off, **Performance** (≈ +15 % d'images réelles en path tracing) ou Mixed ;
+  - `[Debug] ToggleOfficialKey` : Off, **F10**, F9 ou Fin — bascule en pleine partie la Super Résolution et la Ray
+    Reconstruction entre la version accélérée du mod et la version NVIDIA, pour comparer sans redémarrer ;
+  - `[Debug] DebugHud` : **Off** ou On (mode actif et temps de calcul affichés dans l'image ; Off en stream car OBS le
+    capture).
+  Les défauts visent une RTX 20/30 de 8 Go qui streame : VRAM économisée et FPS réels gagnés sur SR et RR, image de la
+  Frame Generation inchangée (A, niveau 1).
+- Mod embarqué : **0.4.3-bugfix2** (release de sdli1995 du 2026-12-06) à la place de la 0.4.3. Il répare la stabilité
+  du mode `Performance` de la Frame Generation et le chargement du backend à côté d'OptiScaler. SHA-256 du zip vérifié
+  (`032735C063D372D52961CA4583D449FA2F800BE74D5D6373DA3EE9B574BC0860`). Les jeux équipés du 0.4.3 sont reconnus et
+  proposés à la mise à jour.
+- `core/inimaker.py` : `OPTIONS`, `clean_opts` (toute valeur inconnue reprend le défaut), `fps_cap`, `make(mult, opts)`.
+  Source des valeurs : l'INI d'usine et le configurateur livrés dans le zip du mod (la documentation du dépôt GitHub du
+  mod est plus ancienne et ne les cite pas encore).
+
 ## 0.7.9 beta
 
 - **Sélecteur de proxy** (`yogomfg.py`, `core/installer.py`) : le proxy DLL utilisé par le jeu est affiché dans la

@@ -12,12 +12,40 @@ MARK = "; Généré par YogoMFG"
 # Optimized=1 = sortie identique bit à bit au runtime NVIDIA officiel (2 et 3 sont avec pertes).
 ALLOWED = {
     "FrameGeneration": {"Engine", "MaxGeneratedFrames"},
-    "DLSSG": {"Optimized", "Preset"},
+    "DLSSG": {"Optimized", "Mode", "Preset"},
     "Logging": {"Level", "Directory", "FrameTiming"},
     "Runtime": {"Mode"},
     "SuperResolution": {"Mode"},
     "RayReconstruction": {"Mode"},
+    "Debug": {"DebugHud", "ToggleOfficialKey"},
 }
+
+# Réglages du mod choisis dans YogoMFG : option -> (section, clé, valeurs, défaut). Valeurs = SEULEMENT celles que le mod
+# 0.4.3-bugfix2 accepte (INI d'usine + configurateur de sdli1995) : une valeur invalide y coupe la fonction concernée.
+# Défauts = RTX 30 8 Go qui streame (OBS) : VRAM économisée, FPS réels gagnés sur SR/RR, image FG d'origine (A, niveau 1).
+OPTIONS = {
+    "fg_mode": ("DLSSG", "Mode", ("Quality", "Performance"), "Performance"),
+    "tier": ("DLSSG", "Optimized", ("1", "2", "3"), "1"),
+    "preset": ("DLSSG", "Preset", ("A", "B", "C"), "A"),
+    "sr": ("SuperResolution", "Mode", ("Off", "Auto-PERF", "Auto-INT8"), "Auto-PERF"),
+    "rr": ("RayReconstruction", "Mode", ("Off", "Performance", "Mixed"), "Performance"),
+    "hud": ("Debug", "DebugHud", ("0", "1"), "0"),
+    "toggle": ("Debug", "ToggleOfficialKey", ("Off", "F10", "F9", "End"), "F10"),
+}
+FPS_TARGETS = ("120", "144", "auto", "90", "60")   # images AFFICHÉES visées ; auto = fréquence de l'écran (-3 si VRR)
+FPS_DEFAULT = "120"
+
+
+def clean_opts(opts):
+    """Options sûres : toute valeur absente ou inconnue reprend le défaut (jamais une valeur que le mod refuserait)."""
+    opts = opts or {}
+    return {k: (opts.get(k) if opts.get(k) in vals else d) for k, (_, _, vals, d) in OPTIONS.items()}
+
+
+def fps_cap(choice):
+    """Cible d'images affichées choisie -> plafond (int) ou None pour « auto » (fréquence de l'écran)."""
+    choice = choice if choice in FPS_TARGETS else FPS_DEFAULT
+    return None if choice == "auto" else int(choice)
 
 FIRST_RUN_BASE = 55  # sans mesure : ~55 images réelles visées (180 Hz VRR -> T=177 -> x3, 59 réelles)
 MIN_BASE = 45        # base réelle visée ; en dessous, les images générées se voient : on prévient
@@ -27,17 +55,20 @@ MIN_SECONDS = 60     # au moins une minute de jeu avec la Frame Generation pour 
 MOD_MAX = 6          # le runtime embarqué (310.9.16) va jusqu'à 6X (MaxGeneratedFrames=5)
 
 
-def make(mult):
-    """Texte complet de dlssg_sm86.ini pour un multiplicateur 2..6."""
+def make(mult, opts=None):
+    """Texte complet de dlssg_sm86.ini pour un multiplicateur 2..6 et les réglages choisis (défauts sinon)."""
     mgf = max(1, min(MOD_MAX - 1, int(mult) - 1))
+    o = clean_opts(opts)
+    toggle = "" if o["toggle"] == "Off" else f"ToggleOfficialKey={o['toggle']}\n"
     return (f"{MARK}\n\n"
             "[FrameGeneration]\nEngine=DLSS\n"
             f"MaxGeneratedFrames={mgf}\n\n"
-            "[DLSSG]\nOptimized=1\nPreset=A\n\n"
+            f"[DLSSG]\nOptimized={o['tier']}\nMode={o['fg_mode']}\nPreset={o['preset']}\n\n"
             "[Logging]\nLevel=2\nDirectory=dlssg_sm86\\logs\nFrameTiming=1\n\n"
             "[Runtime]\nMode=Bundled\n\n"
-            "[SuperResolution]\nMode=Off\n\n"
-            "[RayReconstruction]\nMode=Off\n")
+            f"[SuperResolution]\nMode={o['sr']}\n\n"
+            f"[RayReconstruction]\nMode={o['rr']}\n\n"
+            f"[Debug]\nDebugHud={o['hud']}\n{toggle}")
 
 
 def plan(refresh_hz, vrr, stats=None, ceiling=MOD_MAX, weak=False, user_cap=None):
@@ -163,7 +194,16 @@ def _selftest():
         ks = keys_of(txt)
         assert ks == ALLOWED, ks
         assert f"MaxGeneratedFrames={m - 1}\n" in txt and txt.startswith(MARK)
-        assert "Optimized=1\n" in txt and "Preset=A\n" in txt and "Auto" not in txt
+        assert "Optimized=1\n" in txt and "Preset=A\n" in txt and "Mode=Performance\n" in txt
+        assert "Mode=Auto-PERF\n" in txt and "ToggleOfficialKey=F10\n" in txt and "DebugHud=0\n" in txt
+    # valeurs inconnues ou absentes -> défaut ; « Off » retire la touche (clé absente, jamais une valeur vide)
+    assert clean_opts({"sr": "M-FP16", "preset": "Z", "rr": None}) == clean_opts(None)
+    t = make(4, {"fg_mode": "Quality", "tier": "2", "preset": "C", "sr": "Off", "rr": "Mixed", "hud": "1", "toggle": "Off"})
+    assert "Optimized=2\nMode=Quality\nPreset=C\n" in t and "[SuperResolution]\nMode=Off\n" in t
+    assert "[RayReconstruction]\nMode=Mixed\n" in t and "DebugHud=1\n" in t and "ToggleOfficialKey" not in t
+    for k, (sec, key, vals, d) in OPTIONS.items():
+        assert d in vals and key in ALLOWED[sec], k
+    assert fps_cap("120") == 120 and fps_cap("auto") is None and fps_cap("999") == 120 and fps_cap(None) == 120
     print("inimaker selftest OK")
 
 

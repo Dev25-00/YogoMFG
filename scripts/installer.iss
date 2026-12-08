@@ -1,6 +1,6 @@
 ; Installeur YogoMFG. Compile avec : ISCC.exe scripts\installer.iss  (apres scripts\build.bat)
 #define AppName "YogoMFG"
-#define AppVer "0.7.9-beta"
+#define AppVer "0.8.0-beta"
 
 [Setup]
 AppId={{6E0B2C0A-5C1D-4B7B-9A55-59F0C0A0F0F1}
@@ -18,7 +18,7 @@ SolidCompression=yes
 PrivilegesRequired=admin
 ArchitecturesInstallIn64BitMode=x64compatible
 WizardStyle=modern
-InfoBeforeFile=ANTICHEAT.txt
+InfoBeforeFile=..\ANTICHEAT.md
 DisableProgramGroupPage=yes
 
 [Languages]
